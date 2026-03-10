@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "provider": "openai",
+  "model": "gpt-4o",
+  "blockOn": ["error"],
+  "rules": [],
+  "ignorePaths": [
+    "node_modules/**",
+    "dist/**",
+    "build/**",
+    "*.lock",
+    "*.min.js",
+    "*.min.css",
+    "coverage/**",
+    ".husky/**"
+  ],
+  "maxFilesPerCommit": 20,
+  "maxDiffLinesPerFile": 500,
+  "includeFullFile": false
+}
