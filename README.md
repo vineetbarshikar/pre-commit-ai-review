@@ -2,9 +2,12 @@
 
 AI-powered code review as a pre-commit hook. Integrates with OpenAI, Anthropic, or Google Gemini to review your staged changes before every commit, with configurable rules, severity-based categorization, and interactive override support.
 
+Think of it as having a senior engineer review every diff before it lands — automatically, on every commit, across your entire team.
+
 ## Features
 
 - **Multi-provider support** — OpenAI (GPT-4o), Anthropic (Claude), Google Gemini
+- **8 review dimensions** — bugs, security, complexity, maintainability, readability, best practices, performance, and testability
 - **Configurable severity** — issues categorized as `error`, `warning`, or `info`
 - **Blocking by severity** — configure which severity levels block the commit
 - **Interactive overrides** — override individual blocking issues with a reason
@@ -12,6 +15,85 @@ AI-powered code review as a pre-commit hook. Integrates with OpenAI, Anthropic, 
 - **Optional review** — disable globally or skip per-commit with an env var
 - **Husky + native hook support** — works with both Husky and raw git hooks
 - **Path filtering** — ignore files matching glob patterns
+
+## What Gets Reviewed
+
+Every commit is evaluated across 8 dimensions by the AI model. This goes well beyond simple linting — the AI understands intent, context, and engineering trade-offs.
+
+### 1. Correctness & Bugs
+Catches logic errors that static analysis misses — incorrect conditionals, off-by-one mistakes, unhandled edge cases, null/undefined dereferences, and misuse of async/await.
+
+```
+✖ ERROR  src/cart.ts (line 18) [bug]
+  Discount is applied before checking if the cart is empty, resulting in negative totals.
+  → Move the empty-cart guard above the discount calculation on line 12.
+```
+
+### 2. Security
+Flags injection vulnerabilities, hardcoded secrets, insecure data handling, missing input validation, and improper auth checks before they ever reach your repo.
+
+```
+✖ ERROR  src/db.ts (line 34) [security]
+  String interpolation used in SQL query — vulnerable to SQL injection.
+  → Use parameterized queries: db.query('SELECT * FROM users WHERE id = ?', [id])
+```
+
+### 3. Code Complexity & Maintainability
+Identifies functions that are doing too much, deeply nested logic that increases cognitive load, high cyclomatic complexity, duplicated logic, and magic numbers that should be named constants.
+
+```
+⚠ WARNING  src/checkout.ts (line 5) [complexity]
+  Function processOrder is 87 lines long and handles validation, pricing, inventory,
+  and email — violates Single Responsibility Principle.
+  → Split into processOrder, validateOrder, calculateTotal, and notifyUser.
+```
+
+### 4. Readability
+Flags unclear variable or function names, missing comments on non-obvious logic, inconsistent style, and dense expressions that make the code hard to scan.
+
+```
+ℹ INFO  src/utils.ts (line 22) [readability]
+  Variable 'd' does not express intent.
+  → Rename to 'deliveryDeadline' to clarify its purpose.
+```
+
+### 5. Best Practices & Design
+Catches violations of SOLID principles, inappropriate coupling between modules, use of deprecated APIs, and patterns that are discouraged for the language or framework in use.
+
+```
+⚠ WARNING  src/components/UserProfile.tsx (line 10) [best-practices]
+  Component directly imports and calls the API client — bypasses the service layer.
+  → Route the call through src/services/userService.ts to keep components decoupled.
+```
+
+### 6. Error Handling & Resilience
+Finds unhandled promise rejections, empty catch blocks that swallow errors, missing fallback values, and operations that can fail silently.
+
+```
+✖ ERROR  src/api.ts (line 56) [error-handling]
+  fetch() call has no .catch() and is not inside a try/catch — unhandled rejection
+  will crash the process in Node.js.
+  → Wrap in try/catch or add .catch(err => logger.error(err)).
+```
+
+### 7. Performance
+Spots unnecessary re-computation inside loops, missing memoization opportunities, inefficient data structures, and patterns that cause excessive memory allocation.
+
+```
+⚠ WARNING  src/search.ts (line 14) [performance]
+  JSON.parse(JSON.stringify(obj)) used for deep clone inside a loop — expensive on
+  every iteration.
+  → Use structuredClone(obj) (Node 17+) or move the clone outside the loop.
+```
+
+### 8. Testability
+Highlights code that will be hard to unit test — tightly coupled logic, mixed I/O and business logic, functions with too many responsibilities to mock effectively.
+
+```
+ℹ INFO  src/mailer.ts (line 8) [testability]
+  sendWelcomeEmail() directly instantiates the SMTP transport — cannot be mocked in tests.
+  → Accept the transport as a parameter or inject it via a service container.
+```
 
 ## Installation
 
@@ -138,9 +220,13 @@ Set `"enabled": false` in `.aireviewrc.json`.
 
 | Level | Icon | Description | Blocking (default) |
 |-------|------|-------------|-------------------|
-| `error` | ✖ | Bugs, security issues, broken code, critical rule violations | Yes |
-| `warning` | ⚠ | Code smells, performance issues, minor violations | No |
-| `info` | ℹ | Style suggestions, best practices | No |
+| `error` | ✖ | Bugs, security vulnerabilities, runtime failures, data loss risks | Yes |
+| `warning` | ⚠ | High complexity, maintainability problems, performance issues, missing error handling | No |
+| `info` | ℹ | Readability improvements, best practice suggestions, optional refactors | No |
+
+Issues are also tagged with a **category** so you can see at a glance what kind of problem was found:
+
+`bug` · `security` · `complexity` · `maintainability` · `readability` · `naming` · `best-practices` · `performance` · `error-handling` · `types` · `duplication` · `structure` · `testability` · `documentation` · `style`
 
 To also block on warnings:
 
