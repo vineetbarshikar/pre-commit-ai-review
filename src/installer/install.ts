@@ -1,6 +1,9 @@
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import chalk from "chalk";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export type HookMode = "husky" | "native" | "auto";
 

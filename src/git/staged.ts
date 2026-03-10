@@ -1,4 +1,4 @@
-import simpleGit from "simple-git";
+import { simpleGit } from "simple-git";
 import { minimatch } from "minimatch";
 import path from "path";
 

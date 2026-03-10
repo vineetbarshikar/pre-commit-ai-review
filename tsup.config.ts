@@ -5,7 +5,7 @@ export default defineConfig({
     cli: "src/cli.ts",
     index: "src/index.ts",
   },
-  format: ["cjs"],
+  format: ["esm"],
   dts: true,
   clean: true,
   sourcemap: true,
