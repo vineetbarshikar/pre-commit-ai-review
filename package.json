@@ -1,6 +1,6 @@
 {
   "name": "pre-commit-ai-review",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "AI-powered code review as a pre-commit hook with configurable rules, severity categorization, and interactive override support",
   "type": "module",
   "main": "dist/index.js",
