@@ -6,32 +6,32 @@ export class GeminiProvider implements AIProvider {
 
   async complete(messages: AIMessage[], options: AIProviderOptions): Promise<string> {
     const genAI = new GoogleGenerativeAI(options.apiKey);
+
+    const systemMessage = messages.find((m) => m.role === "system");
+    const userMessages = messages.filter((m) => m.role !== "system");
+
     const model = genAI.getGenerativeModel({
       model: options.model,
       generationConfig: {
         maxOutputTokens: options.maxTokens ?? 4096,
         temperature: options.temperature ?? 0.2,
       },
+      // systemInstruction must be a Content object, not a plain string
+      ...(systemMessage && {
+        systemInstruction: {
+          role: "system",
+          parts: [{ text: systemMessage.content }],
+        },
+      }),
     });
 
-    const systemMessage = messages.find((m) => m.role === "system");
-    const conversationMessages = messages.filter((m) => m.role !== "system");
-
-    // Build history from all messages except the last user message
-    const lastMessage = conversationMessages[conversationMessages.length - 1];
-    const historyMessages = conversationMessages.slice(0, -1);
-
-    const history = historyMessages.map((m) => ({
+    // Use generateContent for single-turn code review (simpler and more reliable than startChat)
+    const contents = userMessages.map((m) => ({
       role: m.role === "assistant" ? "model" : "user",
       parts: [{ text: m.content }],
     }));
 
-    const chat = model.startChat({
-      history,
-      systemInstruction: systemMessage?.content,
-    });
-
-    const result = await chat.sendMessage(lastMessage?.content ?? "");
+    const result = await model.generateContent({ contents });
     const text = result.response.text();
 
     if (!text) {

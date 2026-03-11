@@ -19,9 +19,9 @@ export const ConfigSchema = z.object({
 
   /**
    * Model name to use. Defaults vary by provider:
-   * - openai: "gpt-4o"
-   * - anthropic: "claude-3-5-sonnet-20241022"
-   * - gemini: "gemini-2.0-flash"
+   * - openai:    "gpt-5.4"   (also: gpt-5.4-pro, o3, o4-mini, gpt-4o)
+   * - anthropic: "claude-sonnet-4-6"  (also: claude-opus-4-6, claude-haiku-4-5)
+   * - gemini:    "gemini-2.5-flash"  (also: gemini-2.5-pro, gemini-3.1-pro-preview, gemini-3.1-flash-preview)
    */
   model: z.string().optional(),
 
@@ -82,7 +82,7 @@ export const ConfigSchema = z.object({
 export type Config = z.infer<typeof ConfigSchema>;
 
 export const DEFAULT_MODELS: Record<Provider, string> = {
-  openai: "gpt-4o",
-  anthropic: "claude-3-5-sonnet-20241022",
-  gemini: "gemini-2.0-flash",
+  openai: "gpt-5.4",
+  anthropic: "claude-sonnet-4-6",
+  gemini: "gemini-2.5-flash",
 };

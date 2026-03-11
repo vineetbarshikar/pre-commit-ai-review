@@ -33,6 +33,26 @@ const SEVERITY_ICONS: Record<Severity, string> = {
   info: "ℹ",
 };
 
+/**
+ * Wraps any @inquirer/prompts call and converts ExitPromptError (Ctrl+C /
+ * EOF) into a clean null return instead of an unhandled crash.
+ */
+async function safePrompt<T>(fn: () => Promise<T>): Promise<T | null> {
+  try {
+    return await fn();
+  } catch (err) {
+    if (
+      err instanceof Error &&
+      (err.name === "ExitPromptError" ||
+        err.name === "AbortPromptError" ||
+        err.message.includes("force closed"))
+    ) {
+      return null;
+    }
+    throw err;
+  }
+}
+
 function formatSeverity(severity: Severity): string {
   const color = SEVERITY_COLORS[severity];
   const icon = SEVERITY_ICONS[severity];
@@ -43,10 +63,7 @@ function printSummaryTable(review: CategorizedReview): void {
   console.log("\n" + chalk.bold("━━━ AI Code Review Results ━━━") + "\n");
 
   const summary = new Table({
-    head: [
-      chalk.bold("Severity"),
-      chalk.bold("Count"),
-    ],
+    head: [chalk.bold("Severity"), chalk.bold("Count")],
     style: { head: [], border: [] },
   });
 
@@ -88,22 +105,26 @@ async function promptOverrideReason(comment: ReviewComment): Promise<string | nu
     chalk.red(`\n  ✖ ERROR in ${comment.file}${locationStr}: `) + chalk.white(comment.message)
   );
 
-  const action = await select({
-    message: "What would you like to do?",
-    choices: [
-      { name: "Override — commit anyway (requires reason)", value: "override" },
-      { name: "Abort — cancel the commit", value: "abort" },
-    ],
-  });
+  const action = await safePrompt(() =>
+    select({
+      message: "What would you like to do?",
+      choices: [
+        { name: "Override — commit anyway (requires reason)", value: "override" },
+        { name: "Abort — cancel the commit", value: "abort" },
+      ],
+    })
+  );
 
-  if (action === "abort") {
+  if (action === null || action === "abort") {
     return null;
   }
 
-  const reason = await input({
-    message: "Enter your override reason:",
-    validate: (val) => (val.trim().length > 0 ? true : "Reason cannot be empty"),
-  });
+  const reason = await safePrompt(() =>
+    input({
+      message: "Enter your override reason:",
+      validate: (val) => (val.trim().length > 0 ? true : "Reason cannot be empty"),
+    })
+  );
 
   return reason;
 }
@@ -191,10 +212,14 @@ export async function runInteractiveReview(
       )
     );
 
-    const shouldProceed = await confirm({
-      message: "Proceed with commit?",
-      default: true,
-    });
+    const shouldProceed = await safePrompt(() =>
+      confirm({ message: "Proceed with commit?", default: true })
+    );
+
+    if (shouldProceed === null) {
+      console.log(chalk.red("\n✖ Commit aborted.\n"));
+      return { proceed: false, overrides: [] };
+    }
 
     return { proceed: shouldProceed, overrides: [] };
   }
@@ -203,9 +228,7 @@ export async function runInteractiveReview(
 
   if (proceed && overrides.length > 0) {
     saveOverrides(overrides, cwd);
-    console.log(
-      chalk.dim(`  Overrides saved to .aireview-overrides.json\n`)
-    );
+    console.log(chalk.dim(`  Overrides saved to .aireview-overrides.json\n`));
   }
 
   if (proceed) {

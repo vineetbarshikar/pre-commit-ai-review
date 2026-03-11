@@ -1,4 +1,6 @@
 import process from "process";
+import fs from "fs";
+import tty from "tty";
 import { loadConfig, ConfigLoadError } from "./config/loader.js";
 import { getStagedChanges } from "./git/staged.js";
 import { createProvider } from "./providers/index.js";
@@ -15,6 +17,30 @@ import chalk from "chalk";
 const cwd = process.cwd();
 const args = process.argv.slice(2);
 const command = args[0] ?? "run";
+
+/**
+ * Git hooks inherit stdin as /dev/null, so interactive prompts get immediate
+ * EOF. This mirrors the classic bash hook trick `exec < /dev/tty`:
+ * reopen process.stdin from the controlling terminal so that
+ * @inquirer/prompts (which reads process.stdin by default) works normally.
+ *
+ * Returns true if the reassignment succeeded, false in non-interactive
+ * environments (CI, piped input) where /dev/tty is unavailable.
+ */
+function reopenStdinFromTty(): boolean {
+  try {
+    const fd = fs.openSync("/dev/tty", "r+");
+    const ttyStream = new tty.ReadStream(fd);
+    Object.defineProperty(process, "stdin", {
+      value: ttyStream,
+      writable: true,
+      configurable: true,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 async function runReview(): Promise<void> {
   let config;
@@ -33,7 +59,6 @@ async function runReview(): Promise<void> {
     process.exit(0);
   }
 
-  // Allow skipping via environment variable for CI or emergency bypass
   if (process.env.SKIP_AI_REVIEW === "1" || process.env.SKIP_AI_REVIEW === "true") {
     printSkipped("SKIP_AI_REVIEW env var is set");
     process.exit(0);
@@ -86,6 +111,11 @@ async function runReview(): Promise<void> {
     printError(`Review failed: ${err instanceof Error ? err.message : String(err)}`);
     process.exit(1);
   }
+
+  // Redirect process.stdin to /dev/tty so prompts work inside Git hooks.
+  // Git hooks run with stdin as /dev/null — this is the Node equivalent of
+  // the bash hook trick `exec < /dev/tty`.
+  reopenStdinFromTty();
 
   const result = await runInteractiveReview(review, config.blockOn, cwd);
 

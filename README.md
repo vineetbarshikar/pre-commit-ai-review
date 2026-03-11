@@ -1,8 +1,15 @@
 # pre-commit-ai-review
 
+[![npm version](https://img.shields.io/npm/v/pre-commit-ai-review.svg)](https://www.npmjs.com/package/pre-commit-ai-review)
+[![GitHub](https://img.shields.io/badge/GitHub-vineetbarshikar%2Fpre--commit--ai--review-blue?logo=github)](https://github.com/vineetbarshikar/pre-commit-ai-review)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/vineetbarshikar/pre-commit-ai-review/blob/main/LICENSE)
+[![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org)
+
 AI-powered code review as a pre-commit hook. Integrates with OpenAI, Anthropic, or Google Gemini to review your staged changes before every commit, with configurable rules, severity-based categorization, and interactive override support.
 
 Think of it as having a senior engineer review every diff before it lands — automatically, on every commit, across your entire team.
+
+> **Source & Issues:** [github.com/vineetbarshikar/pre-commit-ai-review](https://github.com/vineetbarshikar/pre-commit-ai-review)
 
 ## Features
 
@@ -143,7 +150,7 @@ All configuration lives in `.aireviewrc.json` (or `.aireviewrc`, `.aireviewrc.ya
 {
   "enabled": true,
   "provider": "openai",
-  "model": "gpt-4o",
+  "model": "gpt-5.4",
   "blockOn": ["error"],
   "rules": [
     "Use constants instead of magic numbers",
@@ -185,11 +192,36 @@ All configuration lives in `.aireviewrc.json` (or `.aireviewrc`, `.aireviewrc.ya
 
 ### Provider Models
 
-| Provider | Recommended Model | Other Options |
-|----------|------------------|---------------|
-| OpenAI | `gpt-4o` | `gpt-4o-mini`, `gpt-4-turbo`, `o1` |
-| Anthropic | `claude-3-5-sonnet-20241022` | `claude-3-5-haiku-20241022`, `claude-3-opus-20240229` |
-| Gemini | `gemini-2.0-flash` | `gemini-1.5-pro`, `gemini-1.5-flash` |
+#### OpenAI
+
+| Model | API String | Notes |
+|-------|-----------|-------|
+| GPT-5.4 ⭐ | `gpt-5.4` | Latest flagship, 1M context, native computer-use |
+| GPT-5.4 Pro | `gpt-5.4-pro` | Maximum performance |
+| GPT-5.3 Codex | `gpt-5.3-codex` | Optimized for code generation + reasoning |
+| o3 | `o3` | Best reasoning model for complex problems |
+| o4-mini | `o4-mini` | Fast, cost-efficient reasoning |
+| GPT-4o | `gpt-4o` | Widely available, good fallback |
+
+#### Anthropic
+
+| Model | API String | Notes |
+|-------|-----------|-------|
+| Claude Sonnet 4.6 ⭐ | `claude-sonnet-4-6` | Best speed/intelligence balance, default on claude.ai |
+| Claude Opus 4.6 | `claude-opus-4-6` | Most intelligent, best for complex agentic tasks |
+| Claude Haiku 4.5 | `claude-haiku-4-5` | Fastest and most affordable |
+
+#### Google Gemini
+
+| Model | API String | Notes |
+|-------|-----------|-------|
+| Gemini 2.5 Flash ⭐ | `gemini-2.5-flash` | Best price/performance, stable |
+| Gemini 2.5 Pro | `gemini-2.5-pro` | Most capable stable model |
+| Gemini 3.1 Pro Preview | `gemini-3.1-pro-preview` | Latest, enterprise reasoning |
+| Gemini 3.1 Flash Preview | `gemini-3.1-flash-preview` | Latest fast model |
+| Gemini 3.1 Flash Lite Preview | `gemini-3.1-flash-lite-preview` | Fastest and cheapest |
+
+> **Note:** Models marked ⭐ are the defaults used when no `model` is specified in config. Preview models may require allowlist access. Always check your provider's billing tier if you get a 404 or 403 error.
 
 ## Usage
 
@@ -348,6 +380,14 @@ Commit proceeds or is blocked
 - Git repository
 - API key for at least one supported provider
 
+## Contributing
+
+Contributions, bug reports, and feature requests are welcome!
+
+- **GitHub repository:** [github.com/vineetbarshikar/pre-commit-ai-review](https://github.com/vineetbarshikar/pre-commit-ai-review)
+- **Report a bug:** [github.com/vineetbarshikar/pre-commit-ai-review/issues](https://github.com/vineetbarshikar/pre-commit-ai-review/issues)
+- **npm package:** [npmjs.com/package/pre-commit-ai-review](https://www.npmjs.com/package/pre-commit-ai-review)
+
 ## License
 
-MIT
+MIT — see [LICENSE](https://github.com/vineetbarshikar/pre-commit-ai-review/blob/main/LICENSE) on GitHub.

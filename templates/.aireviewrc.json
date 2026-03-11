@@ -1,7 +1,7 @@
 {
   "enabled": true,
   "provider": "openai",
-  "model": "gpt-4o",
+  "model": "gpt-5.4",
   "blockOn": ["error"],
   "rules": [],
   "ignorePaths": [

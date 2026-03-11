@@ -27,6 +27,14 @@
   ],
   "author": "vbarshikar",
   "license": "MIT",
+  "homepage": "https://github.com/vineetbarshikar/pre-commit-ai-review#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vineetbarshikar/pre-commit-ai-review.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vineetbarshikar/pre-commit-ai-review/issues"
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.36.3",
     "@google/generative-ai": "^0.21.0",
